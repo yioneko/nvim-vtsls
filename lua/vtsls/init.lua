@@ -66,8 +66,13 @@ return setmetatable({
 					local applied_bufnr = vim.uri_to_bufnr(uri)
 					vim.api.nvim_set_current_buf(applied_bufnr)
 					local line = pos.line + 1
-					-- TODO: consider copying this util function
-					local col = vim.lsp.util._get_line_byte_from_position(applied_bufnr, pos, c.offset_encoding)
+					local col
+					if vim.pos and vim.pos.lsp then
+						col = vim.pos.lsp(applied_bufnr, pos, c.offset_encoding).col
+					else
+						-- TODO: consider copying this util function
+						col = vim.lsp.util._get_line_byte_from_position(applied_bufnr, pos, c.offset_encoding)
+					end
 					vim.api.nvim_win_set_cursor(0, { line, col })
 					vim.lsp.buf.rename()
 					-- only rename once
